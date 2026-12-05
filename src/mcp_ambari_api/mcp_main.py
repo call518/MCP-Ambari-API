@@ -4117,7 +4117,8 @@ def main(argv: Optional[List[str]] = None):
     # Transport 모드에 따른 실행
     if transport_type == "streamable-http":
         logger.info(f"Starting streamable-http server on {host}:{port}")
-        mcp.run(transport="streamable-http", host=host, port=port)
+        # Stateless: no session IDs, so clients/proxies survive server restarts.
+        mcp.run(transport="streamable-http", host=host, port=port, stateless_http=True)
     else:
         logger.info("Starting stdio transport for local usage")
         mcp.run(transport='stdio')

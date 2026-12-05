@@ -142,6 +142,21 @@ async def test_write_tools_hidden_by_default(run_main):
     assert not {t.name for t in await _list_tools()} & WRITE_TOOLS
 
 
+def test_streamable_http_runs_stateless(run_main, monkeypatch):
+    calls = []
+    monkeypatch.delenv("REMOTE_AUTH_ENABLE", raising=False)
+    monkeypatch.setattr(mcp, "run", lambda *args, **kwargs: calls.append(kwargs))
+    run_main(["--type", "streamable-http", "--host", "127.0.0.1", "--port", "18999"])
+    assert calls == [
+        {
+            "transport": "streamable-http",
+            "host": "127.0.0.1",
+            "port": 18999,
+            "stateless_http": True,
+        }
+    ]
+
+
 @pytest.mark.anyio
 @pytest.mark.parametrize(
     ("value", "write_enabled"),

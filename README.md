@@ -235,6 +235,13 @@ precedence over defaults.
 CLI equivalents are `--type`, `--host`, `--port`, `--auth-enable` /
 `--auth-disable`, `--secret-key`, and `--read-only` / `--read-write`.
 
+`streamable-http` runs stateless: the server issues no `Mcp-Session-Id` and
+ignores one sent by a client, so clients and proxies such as MCPO keep working
+after a server restart without reconnecting. `GET` and `DELETE` on `/mcp`
+return `405`. Session-bound features are unavailable in this mode:
+server-initiated requests (sampling, elicitation, roots), standalone
+notification streams, and stream resumption.
+
 ### Ambari settings
 
 | Variable | Default | Description |
