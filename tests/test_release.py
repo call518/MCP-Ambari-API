@@ -51,7 +51,7 @@ class ReleaseTests(unittest.TestCase):
             "current",
             "previous",
             "",
-            "abcdef123\0Fix issue\n\nDetails with ``` and $(echo unsafe)\n\0\n",
+            "abcdef123\x000\x00Fix issue\n\nDetails with ``` and $(echo unsafe)\n\0\n",
         ]
         notes = release_notes("owner/repo", "3.7.9", "3.7.8")
         self.assertIn("Details with ``` and $(echo unsafe)", notes)
@@ -63,7 +63,7 @@ class ReleaseTests(unittest.TestCase):
     def test_notes_list_commits_newest_first(self, command):
         command.side_effect = [
             "current",
-            "newest000\0Newest change\0\nolder0000\0Older change\0\n",
+            "newest000\x002\x00Newest change\0\nolder0000\x001\x00Older change\0\n",
         ]
         notes = release_notes("owner/repo", "1.0.1", None)
         log_args = command.call_args.args
@@ -72,8 +72,21 @@ class ReleaseTests(unittest.TestCase):
         self.assertLess(notes.index("Newest change"), notes.index("Older change"))
 
     @patch("scripts.publish_release.command")
+    def test_notes_show_author_date_in_utc(self, command):
+        # 1765411326 is 2025-12-11 00:02:06 UTC; output must not depend on local TZ.
+        command.side_effect = ["current", "abcdef123\x001765411326\x00Fix\0"]
+        notes = release_notes("owner/repo", "1.0.1", None)
+        log_format = next(
+            arg for arg in command.call_args.args if arg.startswith("--format")
+        )
+        self.assertIn("%at", log_format)
+        self.assertIn(
+            "/commit/abcdef123)\n2025-12-11 00:02:06 UTC\n\n```text\nFix\n", notes
+        )
+
+    @patch("scripts.publish_release.command")
     def test_initial_release_notes(self, command):
-        command.side_effect = ["current", "abcdef123\0Initial commit\0"]
+        command.side_effect = ["current", "abcdef123\x000\x00Initial commit\0"]
         self.assertIn("Initial release.", release_notes("owner/repo", "1.0.0", None))
 
     @patch("scripts.publish_release.command")
