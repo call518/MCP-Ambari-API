@@ -5,6 +5,8 @@ Desktop, Claude Code, OpenWebUI, or another client) connected to MCP Ambari API.
 Each group names the tool the request is expected to use. The client's model
 chooses tools itself, so the actual tool calls can differ.
 
+Some screenshots show older tool names or client interfaces.
+
 ## Example queries by area
 
 ### 🔍 Cluster & Service Management
@@ -19,6 +21,22 @@ chooses tools itself, so the actual tool calls can differ.
 - "List all services with their states."
 - "Display service overview for the cluster."
 - "Which services are running in the cluster?"
+
+**Compare a cluster summary with the Ambari dashboard**
+
+Ask “Show the cluster version and the status of each installed service.”
+Compare the service list in the response with the sidebar in Ambari.
+
+![Chat response listing the cluster version and service states](../img/ex-screenshot-1.png)
+
+![Ambari dashboard with the service list and cluster metrics](../img/ex-ambari.png)
+
+**Claude Desktop example — cluster health report**
+
+Ask “Summarize cluster health, service states, host issues, and active
+alerts in a diagnostic report.”
+
+![Claude Desktop showing tool calls alongside a cluster diagnostic report](../img/ex-screenshot-claude-desktop-001.png)
 
 **get_service_status**
 - "What's the status of HDFS service?"
@@ -48,6 +66,19 @@ available only after setting `MCP_READ_ONLY=false` or passing `--read-write`.
 - "Stop the MapReduce service." → `set_service_state("MAPREDUCE2", action="stop")`
 - "Restart the YARN service." → `set_service_state("YARN", action="restart")`
 - "Please restart the HBase service."
+
+**HDFS restart — check progress after submission**
+
+After confirming the affected components and approving the restart, use
+`set_service_state("HDFS", action="restart")`. The older chat response below
+reports success while Ambari still shows work in progress.
+
+![Older chat response reporting a successful HDFS restart](../img/ex-screenshot-3-1.png)
+
+![Ambari Background Operations showing an HDFS start still in progress](../img/ex-screenshot-3-2.png)
+
+Use the returned request ID with `get_request_status` to verify completion.
+Check `get_request_tasks` for unfinished or failed tasks.
 
 **set_all_services_state**
 - "Start all cluster services." → `set_all_services_state(action="start")`
@@ -105,6 +136,13 @@ available only after setting `MCP_READ_ONLY=false` or passing `--read-write`.
 - "Find all configurations containing 'memory' settings."
 - "Display summarized view of all service configurations."
 
+**Review HDFS configuration settings (Korean example)**
+
+Ask “Summarize the current hdfs-site settings in a table and explain which
+values deserve review.”
+
+![Korean response comparing current HDFS settings with suggested changes](../img/ex-screenshot-2.png)
+
 ### 👥 User Management
 
 **get_users**
@@ -149,7 +187,26 @@ available only after setting `MCP_READ_ONLY=false` or passing `--read-write`.
 - "Show pending YARN memory for the last day." → `get_ambari_metrics(metric_names="yarn.QueueMetrics.Queue=root.PendingMB", app_id="resourcemanager", duration="24h")`
 - 💡 **Tip**: Hostnames are optional—omit them for cluster-wide stats or specify explicit hosts to focus on particular nodes. If Ambari returns no datapoints, re-check the identifiers via `/ws/v1/timeline/metrics/metadata`.
 
+**NameNode heap usage over the last hour**
+
+![NameNode heap usage summary with timestamped samples and a trend analysis](../img/ex-screenshot-ambari-metric-01.png)
+
 **get_hdfs_dfsadmin_report**
 - "Show the HDFS dfsadmin report."
 - "Summarize NameNode capacity and DataNode usage like dfsadmin."
 - 💡 **Tip**: Uses AMS metrics; include `cluster_name` when monitoring multiple clusters.
+
+**HDFS capacity and DataNode usage report**
+
+![HDFS report showing cluster capacity, per-DataNode usage, and block counts](../img/ex-screenshot-hdfs-dfsadmin-report.png)
+
+## MCPO OpenAPI documentation
+
+**Example endpoint list from an earlier release**
+
+The older MCPO screen shows the `/ambari-api` path and earlier tool names.
+With the default Docker Compose stack, open
+[`http://localhost:8001/mcp-ambari-api/docs`](http://localhost:8001/mcp-ambari-api/docs)
+on the Docker host to see the available endpoints.
+
+![Earlier MCPO OpenAPI documentation listing Ambari endpoints](../img/mcpo-proxy-api-docs.png)

@@ -29,6 +29,11 @@ configurations, users, alerts, and metrics.
 Choose one installation method. MCPB is the shortest path for Claude Desktop;
 Docker Compose provides the full OpenWebUI, MCP server, and optional MCPO stack.
 
+![Quick start workflow showing how MCP clients reach Ambari through the MCP server, with MCPO as an optional proxy](img/MCP-Workflow-of-Quickstart-Tutorial.png)
+
+The two MCP transports supported by this server are stdio (Claude Desktop
+bundle) and Streamable HTTP (Docker Compose stack).
+
 <a id="claude-desktop-integration"></a>
 
 ### Claude Desktop with MCPB
