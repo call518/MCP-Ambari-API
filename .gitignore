@@ -21,3 +21,5 @@ mcp-config.json.*.local
 .vscode*
 #.github/copilot-instructions.md
 *.swp
+
+/CHANGELOG.md

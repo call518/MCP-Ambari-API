@@ -377,9 +377,17 @@ scripts/build-mcpb.sh 0.0.0 /tmp/mcp-ambari-api-mcpb
 unzip -l /tmp/mcp-ambari-api-mcpb/mcp-ambari-api-0.0.0.mcpb
 ```
 
-Tagged releases build the wheel, source distribution, and MCPB. Publication to
-TestPyPI and PyPI completes before the GitHub Release is created with the MCPB
-attached.
+To release, create and push an annotated numeric `X.Y.Z` tag from this
+repository, replacing `X.Y.Z` with the release version.
+
+```bash
+git tag -a X.Y.Z -m X.Y.Z && git push origin X.Y.Z
+```
+
+GitHub Actions builds the wheel, source distribution, and MCPB and generates
+an untracked `CHANGELOG.md` from Git history up to the pushed tag. After
+publication to TestPyPI and PyPI, the workflow creates the GitHub Release
+with the MCPB and `CHANGELOG.md` attached.
 
 ## Contributing
 

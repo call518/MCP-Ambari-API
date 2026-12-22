@@ -9,41 +9,55 @@ import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.check_release import check_release, release_version
+from scripts.check_release import check_release, project_name, release_version
 from scripts.publish_release import publish_release, release_notes
+
+PROJECT = "mcp-ambari-api"
 
 
 class ReleaseTests(unittest.TestCase):
     def test_release_tags(self):
-        for tag in ("3.7.9", "0.1.0", "10.20.30"):
-            self.assertEqual(release_version(tag), tag)
+        for tag in (
+            "3.7.9",
+            "0.1.0",
+            "10.20.30",
+            "v3.7.9",
+            "3.8.0a1",
+            "3.8.0b1",
+            "3.8.0rc1",
+            "v3.8.0rc1",
+        ):
+            with self.subTest(tag=tag):
+                self.assertEqual(release_version(tag), tag.removeprefix("v"))
         for tag in (
             "main",
             "3.7",
             "3.07.9",
             "3.7.9; echo unsafe",
-            "v3.7.9",
-            "3.8.0a1",
-            "3.8.0b1",
-            "3.8.0rc1",
+            "3.8.0-rc1",
             "3.8.0.post1",
         ):
-            with self.assertRaises(ValueError):
+            with self.subTest(tag=tag), self.assertRaises(ValueError):
                 release_version(tag)
+
+    def test_project_name_comes_from_pyproject(self):
+        self.assertEqual(project_name(), PROJECT)
 
     def test_distribution_metadata(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
-            metadata = b"Name: mcp-ambari-api\nVersion: 3.7.9\n"
+            metadata = b"Name: MCP_Ambari.API\nVersion: 3.7.9rc1\n"
             with zipfile.ZipFile(directory / "package.whl", "w") as archive:
                 archive.writestr("package.dist-info/METADATA", metadata)
             with tarfile.open(directory / "package.tar.gz", "w:gz") as archive:
                 info = tarfile.TarInfo("package/PKG-INFO")
                 info.size = len(metadata)
                 archive.addfile(info, io.BytesIO(metadata))
-            check_release("3.7.9", directory)
-            with self.assertRaises(ValueError):
-                check_release("3.8.0", directory)
+            check_release("v3.7.9rc1", directory, PROJECT)
+            with self.assertRaisesRegex(ValueError, f"expected {PROJECT} 3.8.0"):
+                check_release("3.8.0", directory, PROJECT)
+            with self.assertRaisesRegex(ValueError, "expected other 3.7.9rc1"):
+                check_release("3.7.9rc1", directory, "other")
 
     @patch("scripts.publish_release.command")
     def test_notes_include_full_messages_and_previous_release_range(self, command):
@@ -112,6 +126,8 @@ class ReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             asset = Path(temporary) / "package.mcpb"
             asset.touch()
+            changelog = Path(temporary) / "CHANGELOG.md"
+            changelog.touch()
             command.side_effect = [
                 "sha",
                 "sha",
@@ -135,12 +151,12 @@ class ReleaseTests(unittest.TestCase):
                 ),
                 "",
             ]
-            publish_release("owner/repo", "3.8.0", [asset])
+            publish_release("owner/repo", "3.8.0", [asset, changelog])
             notes.assert_called_once_with("owner/repo", "3.8.0", "3.7.9")
             args = command.call_args.args
             self.assertEqual(args[:3], ("gh", "release", "create"))
             self.assertIn("--notes-file", args)
-            self.assertIn(str(asset), args)
+            self.assertEqual(args[-2:], (str(asset), str(changelog)))
             self.assertNotIn("--prerelease", args)
 
     @patch("scripts.publish_release.command")
