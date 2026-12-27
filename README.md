@@ -5,6 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/MCP-Ambari-API)](https://pypi.org/project/MCP-Ambari-API/)
 [![Docker Pulls](https://img.shields.io/docker/pulls/call518/mcp-server-ambari-api)](https://hub.docker.com/r/call518/mcp-server-ambari-api)
+[![Release workflow](https://github.com/call518/MCP-Ambari-API/actions/workflows/pypi-publish.yml/badge.svg)](https://github.com/call518/MCP-Ambari-API/actions/workflows/pypi-publish.yml)
 
 MCP Ambari API turns common Hadoop operations into MCP tools. It can inspect
 cluster health, services, hosts, alerts, configurations, requests, and Ambari
