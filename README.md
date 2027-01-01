@@ -28,12 +28,13 @@ configurations, users, alerts, and metrics.
 ## Quick start
 
 Choose one installation method. MCPB is the shortest path for Claude Desktop;
-Docker Compose provides the full OpenWebUI, MCP server, and optional MCPO stack.
+a single command adds the server to Claude Code CLI; Docker Compose provides the
+full OpenWebUI, MCP server, and optional MCPO stack.
 
 ![Quick start workflow showing how MCP clients reach Ambari through the MCP server, with MCPO as an optional proxy](img/MCP-Workflow-of-Quickstart-Tutorial.png)
 
 The two MCP transports supported by this server are stdio (Claude Desktop
-bundle) and Streamable HTTP (Docker Compose stack).
+bundle and Claude Code CLI) and Streamable HTTP (Docker Compose stack).
 
 <a id="claude-desktop-integration"></a>
 
@@ -59,6 +60,47 @@ The bundle uses stdio transport, `uv`, and Python `3.12`; it does not expose a
 listening port.
 MCPB settings are stored by the desktop host and are not written into this
 repository.
+
+### Claude Code CLI
+
+Prerequisites, on the machine that runs Claude Code:
+
+- [Claude Code](https://code.claude.com/docs/en/setup) and
+  [uv](https://docs.astral.sh/uv/getting-started/installation/), which provides
+  `uvx`
+- Network access to the Ambari server and, when used, the Ambari Metrics
+  collector
+
+Replace the example values and run this in a macOS, Linux, or WSL shell:
+
+```bash
+claude mcp add \
+  --env AMBARI_HOST='ambari.example.com' \
+  --env AMBARI_PORT='8080' \
+  --env AMBARI_USER='your-username' \
+  --env AMBARI_PASS='your-password' \
+  --env AMBARI_CLUSTER_NAME='your-cluster' \
+  --scope user \
+  --transport stdio \
+  mcp-ambari-api \
+  -- uvx --python 3.12 mcp-ambari-api
+```
+
+Then start `claude`, run `/mcp` to check that `mcp-ambari-api` is connected, and
+ask “Show the Ambari cluster status.”
+
+- `--scope user` makes the server available in all your projects. Omit it to
+  register the server for the current project only.
+- The command stores the password in plain text in `~/.claude.json` and may
+  leave it in your shell history.
+- If the Metrics collector is not on the Ambari host, also pass
+  `--env AMBARI_METRICS_HOST='<host>'` next to the other `--env` options. See
+  [Ambari settings](#ambari-settings) for all variables.
+- To change a setting, run `claude mcp remove --scope user mcp-ambari-api` and
+  add the server again.
+
+See the [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp)
+for more options.
 
 ### OpenWebUI with Docker Compose
 
